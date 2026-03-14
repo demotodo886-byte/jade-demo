@@ -1,0 +1,42 @@
+
+const datas = [
+	{ name: 0, value: 'Clock' },
+	{ name: 1, value: 'Position' },
+	{ name: 2, value: 'Discount' },
+	{ name: 3, value: 'Odometer' },
+	{ name: 4, value: 'ChatSquare' },
+	{ name: 5, value: 'ChatRound' },
+	{ name: 6, value: 'ChatLineRound' },
+	{ name: 7, value: 'ChatLineSquare' },
+	{ name: 8, value: 'ChatDotSquare' },
+	{ name: 9, value: 'View' },
+	{ name: 10, value: 'Hide' },
+	{ name: 11, value: 'Unlock' },
+	{ name: 12, value: 'Lock' },
+	{ name: 13, value: 'RefreshRight' },
+	{ name: 14, value: 'RefreshLeft' },
+	{ name: 15, value: 'Refresh' },
+	{ name: 16, value: 'Bell' },
+	{ name: 17, value: 'MuteNotification' },
+	{ name: 18, value: 'User' },
+	{ name: 19, value: 'Check' },
+	{ name: 20, value: 'CircleCheck' },
+	{ name: 21, value: 'Warning' },
+	{ name: 22, value: 'CircleClose' },
+	{ name: 23, value: 'Close' },
+	{ name: 24, value: 'PieChart' },
+	{ name: 25, value: 'More' },
+	{ name: 26, value: 'Compass' },
+	{ name: 27, value: 'Filter' },
+	{ name: 28, value: 'Switch' },
+	{ name: 29, value: 'Select' },
+	{ name: 30, value: 'SemiSelect' },
+	{ name: 31, value: 'CloseBold' },
+	{ name: 32, value: 'EditPen' },
+	{ name: 33, value: 'Edit' },
+	{ name: 34, value: 'Message' },
+	{ name: 35, value: 'MessageBox' }
+];
+
+export default datas;
+

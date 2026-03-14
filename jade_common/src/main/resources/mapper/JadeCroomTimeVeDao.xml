@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="org.javasm.jade.common.web.user.dao.reserve.JadeCroomTimeDao">
+<!--用户已经预约的列表映射-->
+    <resultMap id="Ja_ReservationListByUserMap" type="org.javasm.jade.common.web.user.entity.dto.repository.UserTimeReserveDto">
+        <id column="id" property="id"></id>
+        <result column="c_room_name" property="roomName"></result>
+        <result column="info" property="info"></result>
+        <result column="status" property="approveStatus"></result>
+        <result column="start_time" property="startDateTime"></result>
+        <result column="end_time" property="endDateTime"></result>
+    </resultMap>
+
+    <!--管理员已经预约的列表映射-->
+    <resultMap id="Ja_ReserveInfoByAdminMap" type="org.javasm.jade.common.web.user.entity.dto.repository.JadeReserveInfoDto">
+        <id column="time_id" property="id"></id>
+        <result column="name" property="userName"></result>
+        <result column="info" property="info"></result>
+        <result column="start_time" property="startTime"></result>
+        <result column="end_time" property="endTime"></result>
+        <result column="o_name" property="organization_name"></result>
+        <result column="status" property="approveStatus"></result>
+    </resultMap>
+
+
+    <!--条件查询用户预约时间-->
+    <select id="getTimeListByUser" resultMap="Ja_ReservationListByUserMap" resultType="collection" parameterType="org.javasm.jade.common.web.user.entity.dto.reservation.user.JadeSelectTimeListDto">
+        select
+        t2.cid,t2.id,t2.`status`,t3.c_room_name,t2.start_time,t2.end_time,t2.info
+        from
+        jp_user t1 INNER JOIN jp_croom_time t2 ON t1.uid = t2.uid
+        INNER JOIN jp_croom t3 ON t2.cid = t3.id
+        <where>
+            t1.uid = #{dto.uid}
+            <if test="dto.roomName != null and dto.roomName != ''">
+                and t3.c_room_name like CONCAT('%',#{dto.roomName},'%')
+            </if>
+            <if test="dto.startDateTime != null and dto.endDateTime == null">
+                and  t2.start_time 	&gt; #{dto.startDateTime}
+            </if>
+            <if test="dto.endDateTime != null">
+                and  t2.end_time &lt; #{dto.endDateTime}
+            </if>
+            <if test="dto.startDateTime != null">
+                and  t2.start_time &gt; #{dto.startDateTime}  and  t2.end_time &lt; #{dto.endDateTime}
+            </if>
+        AND t3.is_delete != 1
+        </where>
+    </select>
+    <!--条件查询：管理员查询系统中已经预约的时间-->
+    <select id="getReserveInfoList" resultMap="Ja_ReserveInfoByAdminMap" resultType="collection" parameterType="org.javasm.jade.common.web.user.entity.dto.reservation.admin.JadeTimeLikeSampleInfo">
+        SELECT jp_croom_time.id time_id,jp_user.user_name `name`,jp_croom_time.info,jp_croom_time.`status`,jp_croom_time.start_time,jp_croom_time.end_time,jp_department.organization_name o_name
+        FROM `jp_croom_time` INNER JOIN jp_user
+        ON jp_croom_time.uid = jp_user.uid
+        INNER JOIN jp_department
+        ON jp_department.id = jp_user.department_id
+        <where>
+            <if test="dto.userName  != null and dto.userName != ''">
+                jp_user.user_name like  CONCAT('%',#{dto.userName},'%')
+            </if>
+           <if test="dto.startTime != null">
+              and start_time &gt;= #{dto.startTime}
+           </if>
+            <if test="dto.endTime != null">
+               and end_time &lt;= #{dto.endTime}
+            </if>
+        <if test="dto.did != null and dto.did != ''">
+            and jp_department.id = #{dto.did}
+        </if>
+        </where>
+</select>
+
+</mapper>

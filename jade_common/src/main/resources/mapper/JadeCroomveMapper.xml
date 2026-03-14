@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="org.javasm.jade.common.web.user.dao.reserve.JadeCroomveDao">
+    <resultMap id="Ja_ReservationMap" type="org.javasm.jade.common.web.user.entity.dto.repository.JadeUserDBReserveDto">
+        <id column="cid" property="cId"></id>
+        <result column="dname" property="departmentName"></result>
+        <result column="room_name" property="roomName"></result>
+        <collection property="times" ofType="org.javasm.jade.common.web.user.entity.dto.repository.UserTimeReserveDto">
+<!--            这个id是预约表id 用于列表收集-->
+            <id column="id"></id>
+
+            <result column="status" property="status"></result>
+            <result column="start_time" property="startDateTime"></result>
+            <result column="end_time" property="endDateTime"></result>
+        </collection>
+    </resultMap>
+
+    <resultMap id="Ja_CroomDeptListMap" type="org.javasm.jade.common.web.user.entity.dto.repository.JadeDeptMeetingRoomDto">
+        <id column="did" property="did"></id>
+        <result column="dname" property="dName"></result>
+        <collection property="jadeCroomList" ofType="org.javasm.jade.common.web.user.entity.dto.repository.JadeCroomInfoDto">
+            <!--            这个id是会议室id 用于列表收集-->
+            <id column="cid" property="id"></id>
+            <result column="cname" property="roomName"></result>
+        </collection>
+    </resultMap>
+
+<!--//查询当前部门所有预约时间 -->
+    <select id="getReservationTimes" resultMap="Ja_ReservationMap" resultType="collection">
+        select jp_croom_time.id,jp_croom_time.status,jp_croom.id cid,jp_department.organization_name dname,jp_croom.c_room_name room_name,jp_croom.reservation_status `status`,jp_croom_time.start_time start_time,jp_croom_time.end_time end_time
+        from
+            jp_user INNER JOIN jp_croom ON jp_user.department_id = jp_croom.deid
+                    INNER JOIN jp_department ON jp_department.id = jp_user.department_id
+                    LEFT  JOIN jp_croom_time ON jp_croom.id = jp_croom_time.cid
+        WHERE jp_user.uid =  #{uid} and jp_croom.reservation_status != 2 and jp_croom.is_delete != 1
+    </select>
+
+
+    <!--//查询所有部门会议室 包括条件查询 -->
+<!--    &#45;&#45;         //判断是否删除-->
+
+    <select id="getCroomList" resultMap="Ja_CroomDeptListMap" resultType="collection">
+        select jp_department.id did,jp_department.organization_name `dname`,jp_croom.id cid,jp_croom.c_room_name `cname`
+        FROM
+        jp_department INNER JOIN jp_croom ON jp_department.id = jp_croom.deid
+        <where>
+            <if test="organizationName != null and organizationName != ''">
+                jp_department.organization_name like CONCAT('%',#{organizationName},'%')
+            </if>
+
+            <if test="roomName != null and roomName != ''">
+                AND   jp_croom.c_room_name like CONCAT('%',#{roomName},'%')
+            </if>
+          AND jp_department.is_delete != 1
+        AND jp_croom.is_delete != 1
+        </where>
+    </select>
+
+
+</mapper>
